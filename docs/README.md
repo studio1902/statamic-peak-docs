@@ -8,7 +8,7 @@ heroText: Start out on top
 tagline: A Statamic Starter Kit
 actions:
   - text: Get Started
-    link: /stop-fascism.html
+    link: /getting-started/welcome.html
     type: primary
 features:
   - title: For bespoke websites

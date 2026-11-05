@@ -29,7 +29,6 @@ Make sure you [update the Statamic CLI](https://github.com/statamic/cli#updating
 14. Installing Browsershot, Image and Puppeteer for [generating social images](/features/social-images-generation.html).
 15. Install missing Laravel translation files using `laravel-lang/common`.
 16. Starring the Peak repo.
-17. Standing up against fascism.
 
 ## Compile the frontend assets
 
