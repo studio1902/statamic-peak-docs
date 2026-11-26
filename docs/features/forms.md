@@ -6,18 +6,16 @@ Peak Forms live validate and submit using [Laravel Precognition](https://laravel
 
 Peak renders forms and mail templates dynamically so you can add as many forms as you'd like, just by creating them in the CP. They also support form sections you can create in the form blueprint builder. Peak ships with a default basic contact form you can edit using the following files:
 
-- `resources/forms/contact.yaml` The contact form configuration.
-- `resources/blueprints/forms/contact.yaml` The forms blueprint defining all the fields.
-- `resources/views/page_builder/_form.antlers.html` The forms template file.
-- `resources/views/email/form.antlers.html` The forms email template.
-- `resources/views/email/form_owner.antlers.html` The forms email template extending the base form partial. This goes out to the site owner. The `_text.html` version contains the text template.
-- `resources/views/email/form_sender.antlers.html` The forms email template extending the base form partial. This goes out to the sender of the form. The `_text.html` version contains the text template.
-- `resources/lang/en.json`. Strings file containing the the form's localizable field labels.
-- `resources/lang/en/strings.php` Strings file containing the e-mail's localizable body contents and logo image location.
+- `resources/forms/contact.yaml` The contact form configuration along with the defined blueprint and connectors.
+- `resources/views/page_builder/_form.antlers.html` The page_builder's generic forms template file.
+- `resources/views/components/_form.antlers.html` The reusable forms template for rendering the actual form.
+- `resources/lang/en/strings.php` Strings file containing some translations that are used for rendering.
+
+Peak comes with a PeakEmail connector that ships within the Peak Tools package. This connector uses a custom email template that can be edited by publishing the `peak-tools-views`. The file used are `email/form.antlers.html` and `email/form_text.antlers.html`.
 
 The default contact form has a consent field with its visibility set to `hidden`. This setting hides it from the publish form of stored submissions as well as from the email. Feel free to apply the same to other fields within your blueprint.
 
-Form email texts can be customized from the Control Panel in the Form config.
+Form email texts can be fully customized within the Control Panel. 
 
 ## Error handling
 
@@ -33,13 +31,20 @@ php artisan vendor:publish --tag="statamic-peak-tools-views"
 
 ## Success Hook
 
-You can pass in an argument to the form handler as a success hook. For example: you could use this to trigger a dataLayer event if your site relies on GTM and your marketer wants to track form events.
+You can pass in an argument to the form handler as a `success_hook`-parameter or as a slot. For example: you could use this to trigger a dataLayer event if your site relies on GTM and your marketer wants to track form events.
 
 ```
  {{ partial:statamic-peak-tools::snippets/form_handler success_hook="console.log('Hurray!')" }}
 ```
+or
 
-By design, there is a default success hook in place, which resets the `success` variable after 4.5 seconds, even if you pass a custom success hook. If you want to skip that or override that behaviour, simply pass a success hook with a `return` statement.
+```
+ {{ partial:statamic-peak-tools::snippets/form_handler }}
+     console.log('Hurray!')
+ {{ /partial:statamic-peak-tools::snippets/form_handler }}
+```
+
+By design, there is a default success hook in place, which resets the `success` variable after 10 seconds, even if you pass a custom success hook. If you want to skip that or override that behaviour, simply pass a success hook with a `return` statement at the end.
 
 ```
  {{ partial:statamic-peak-tools::snippets/form_handler success_hook="console.log('Hurray!'); return" }}
@@ -47,12 +52,20 @@ By design, there is a default success hook in place, which resets the `success` 
 
 This will log "Hurray!" into your browser console and skip the default success hook.
 
-## Submit additional data
+## Redirect to a page after submitting
 
-If you want to submit additional data besides your form fields you can add an `x-data` attribute to the `form:create` tag that will be merged with the actual Alpine data object:
+If you want to redirect to a different page instead of using the default success hook after a submission has been made, you can pass a URL via the `redirect` parameter to the `components/_form.antlers.html` template. This will make use of Statamics built in behavior for redirecting after a successful submission.
 
 ```
-{{ form:create :in="form:handle" js="alpine:form" attr:x-ref="form" x-data='@{"field": "value" }' }}
+{{ partial:components/form redirect="/to-success-url" }}
+```
+
+## Submit additional data
+
+If you want to submit additional data besides your form fields you can add further fields to the `x-data` attribute on the `form:create` tag that will be merged with the actual Alpine data object. By default, only a `_redirect` field is set to support the redirect behavior.
+
+```
+{{ form:create :in="form:handle" js="alpine:form" attr:x-ref="form" x-data='@{ "_redirect": null, "custom_field": "value" }' }}
 ```
 
 ## Hidden fields
@@ -67,4 +80,4 @@ This will make sure that your hidden fields gets populated with the data you wan
 
 ## Captcha
 
-You can use Aryeh Raber's wonderful [Captcha addon](https://statamic.com/addons/aryeh-raber/captcha) together with your Peak form. In order to make this work, follow the addons instructions and add `x-data='@{"captcha-response": "" }'` to your Peak `form:create` tag in `resources/views/page_builder/_form.antlers.html`. Lastly, make sure you run the latest versions of both the Peak Tools and the Captcha addons.
+You can use Aryeh Raber's wonderful [Captcha addon](https://statamic.com/addons/aryeh-raber/captcha) together with your Peak form. In order to make this work, follow the addons instructions and update your `form:create` tag to `x-data='@{ "_redirect": null, "captcha-response": "" }'` in `resources/views/components/_form.antlers.html`. Lastly, make sure you run the latest versions of both the Peak Tools and the Captcha addons.
